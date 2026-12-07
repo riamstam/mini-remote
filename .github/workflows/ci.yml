@@ -1,0 +1,23 @@
+name: Windows CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python -m pip install -r requirements-build.txt
+      - run: python -m PyInstaller --onefile --windowed --uac-admin --name MiniRemote selfie_shortcut.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiniRemote-windows-x64
+          path: dist/MiniRemote.exe
+          if-no-files-found: error
